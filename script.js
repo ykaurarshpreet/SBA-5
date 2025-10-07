@@ -14,28 +14,21 @@ const contentError = document.getElementById('content-error');
 
 //Load Posts from localStorage: On script load, check localStorage for existing posts. If found, parse them and render them on the page.
 //created an eventlistener for when the page is loaded
-
 document.addEventListener('DOMContentLoaded', function(){
-    const retrievedPostString = localStorage.getItem('postObjectSet');
-   
-        if(retrievedPostString) {
-            const retrievedPostObject =  JSON.parse(retrievedPostString)
-            //render then on the page but you need to make a function for that,
-            //ask abraham if you need to add it onto the addpost function or make a new one
+
+        if(posts) {
+            const parsedPost = JSON.parse(localStorage.getItem('posts'));
+            postItemsList.append(parsedPost[0]);
+        
         }
 });
 
 
-//Handle New Post Form Submission:Add an event listener to the form’s submit event.
 
 
-
-
-submitBtn.addEventListener('click', addPost);
 
 
 //Validate the form inputs (title and content are required). Display custom error messages if invalid.
-
 titleInput.addEventListener('input', function(event){
     console.log(titleInput.validity.value);
     if(titleInput.validity.valueMissing){
@@ -60,12 +53,12 @@ contentInput.addEventListener('input', function(event){
 })
 
 
+submitBtn.addEventListener('click', addPostAndDisplay);
 
 
-//If valid, create a new post object (e.g., with id, title, content, timestamp).
 
-//Add the new post to your local array of posts.
-function addPost() {
+//Render Posts Function: Create a function that takes the array of posts and dynamically creates the HTML to display them. Each post should include its title, content, an “Edit” button, and a “Delete” button. Ensure new posts are added to the display without needing a page refresh.
+function addPostAndDisplay() {
     const title = titleInput.value;
     const content = contentInput.value;
 
@@ -76,13 +69,19 @@ function addPost() {
 
     console.log(title, content);
 
-    const postObject = {
+   
+//If valid, create a new post object (e.g., with id, title, content, timestamp).
+//Add the new post to your local array of posts.
+
+ const postObject = {
         title,
         content
     }
 
-   posts.push(postObject);
-   console.log(posts);
+    posts.push(postObject);
+    console.log(posts);
+
+
 
     //creating li element and calling it listItem 
     let listItem = document.createElement('li');
@@ -119,6 +118,7 @@ editButton.addEventListener('click', function() {
 
 deleteButton.addEventListener('click', function() {
     postItemsList.removeChild(listItem);
+    localStorage.removeItem(parsedPost);
 });
 
 
@@ -126,24 +126,14 @@ deleteButton.addEventListener('click', function() {
 
 
 
-//Render Posts Function: Create a function that takes the array of posts and dynamically creates the HTML to display them. Each post should include its title, content, an “Edit” button, and a “Delete” button. Ensure new posts are added to the display without needing a page refresh.
 
-
-function renderPosts(){
-
-
-}
-
-
-
-
-
-
+//Handle New Post Form Submission:Add an event listener to the form’s submit event.
 //Prevent the default form submission using event.preventDefault().
 postFormEl.addEventListener('submit', function(event) {
     event.preventDefault();
     alert('Registration Successful!');
-    localStorage.setItem('postObjectSet', JSON.stringify(postObject));
+    localStorage.setItem('posts',JSON.stringify(posts));
+    postFormEl.reset();
 });
 
 
